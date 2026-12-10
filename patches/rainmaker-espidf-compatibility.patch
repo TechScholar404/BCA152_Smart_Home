@@ -1,0 +1,58 @@
+diff --git a/components/esp_rainmaker/src/core/esp_rmaker_time_service.c b/components/esp_rainmaker/src/core/esp_rmaker_time_service.c
+index a897b4e..40b3551 100644
+--- a/components/esp_rainmaker/src/core/esp_rmaker_time_service.c
++++ b/components/esp_rainmaker/src/core/esp_rmaker_time_service.c
+@@ -14,7 +14,7 @@
+ #include <string.h>
+ #include <esp_log.h>
+ #include <nvs.h>
+-#include <lwip/apps/sntp.h>
++#include <esp_sntp.h>
+ 
+ #include <esp_rmaker_standard_types.h>
+ #include <esp_rmaker_standard_services.h>
+diff --git a/components/esp_schedule/include/esp_schedule.h b/components/esp_schedule/include/esp_schedule.h
+index 4b61183..62c8206 100644
+--- a/components/esp_schedule/include/esp_schedule.h
++++ b/components/esp_schedule/include/esp_schedule.h
+@@ -11,15 +11,17 @@
+ // WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ // See the License for the specific language governing permissions and
+ // limitations under the License.
+-
+ #pragma once
+ 
++#include <stdint.h>
++#include <stdbool.h>
++#include <time.h>
++#include "esp_err.h"
++
+ #ifdef __cplusplus
+ extern "C" {
+ #endif
+ 
+-#include <stdint.h>
+-
+ /** Schedule Handle */
+ typedef void *esp_schedule_handle_t;
+ 
+diff --git a/components/esp_schedule/src/esp_schedule.c b/components/esp_schedule/src/esp_schedule.c
+index cd5d83a..9d84aef 100644
+--- a/components/esp_schedule/src/esp_schedule.c
++++ b/components/esp_schedule/src/esp_schedule.c
+@@ -508,11 +508,11 @@ esp_schedule_handle_t esp_schedule_create(esp_schedule_config_t *schedule_config
+ 
+ esp_schedule_handle_t *esp_schedule_init(bool enable_nvs, char *nvs_partition, uint8_t *schedule_count)
+ {
+-    if (!sntp_enabled()) {
++    if (!esp_sntp_enabled()) {
+         ESP_LOGI(TAG, "Initializing SNTP");
+-        sntp_setoperatingmode(SNTP_OPMODE_POLL);
+-        sntp_setservername(0, "pool.ntp.org");
+-        sntp_init();
++        esp_sntp_setoperatingmode(ESP_SNTP_OPMODE_POLL);
++        esp_sntp_setservername(0, "pool.ntp.org");
++        esp_sntp_init();
+     }
+ 
+     if (!enable_nvs) {
