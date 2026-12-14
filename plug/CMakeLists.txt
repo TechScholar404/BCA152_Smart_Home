@@ -3,7 +3,7 @@ cmake_minimum_required(VERSION 3.16.0)
 set(COMP ${CMAKE_CURRENT_LIST_DIR}/../components)
 set(RMAKER ${COMP}/esp-rainmaker)
 
-set(PROJECT_VER "1.0.0")
+set(PROJECT_VER "1.0.1")
 
 set(EXCLUDE_COMPONENTS rmaker_matter_controller)
 
