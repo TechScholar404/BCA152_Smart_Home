@@ -15,10 +15,7 @@
 #include "AppNode.hpp"
 #include "AppCommon.hpp"
 #include "SensorConfig.h"
-
-// Convert lux to RainMaker light intensity (0–100).
-#define LIGHT_INTENSITY(x) \
-    (uint8_t)((x) > 2048 ? 100 : (int)((x) * 100 / 2048))
+#include "SensorLogic.hpp"
 
 // Use 100 kHz for stable I2C communication.
 #define SENSOR_I2C_CLOCK_HZ 100000
@@ -86,7 +83,9 @@ namespace app
                 esp_err_t l_err = tsl2561_read_lux(
                     &obj->m_light_sensor, &lux);
 
-                if (t_err != ESP_OK || l_err != ESP_OK)
+                if (!sensorReadingsValid(
+                        t_err == ESP_OK,
+                        l_err == ESP_OK))
                 {
                     ESP_LOGW(
                         "sensor",
@@ -98,7 +97,7 @@ namespace app
                 }
 
                 SensorReading_t reading{
-                    LIGHT_INTENSITY(lux),
+                    lightIntensityFromLux(lux),
                     temperature
                 };
 
