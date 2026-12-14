@@ -1,0 +1,22 @@
+.pio/
+.vscode/
+sdkconfig.*
+!sdkconfig.defaults
+*.pyc
+
+# Generated components and build files
+managed_components/
+build/
+sdkconfig
+sdkconfig.old
+
+# Python cache
+__pycache__/
+
+# Logs and backups
+*.log
+*.backup
+
+# Local environment secrets
+.env
+*.key
