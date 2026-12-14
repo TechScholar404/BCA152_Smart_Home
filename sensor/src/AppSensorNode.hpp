@@ -29,8 +29,10 @@ namespace app
     {
     private:
         SensorReadingCb_f m_reading_cb;
-        tsl2561_t m_light_sensor;
-        bmp280_t m_temp_sensor;
+
+        // Initialize sensor structures during construction.
+        tsl2561_t m_light_sensor{};
+        bmp280_t m_temp_sensor{};
 
         esp_rmaker_param_t *m_light_rmaker_param = nullptr;
         esp_rmaker_param_t *m_temp_rmaker_param = nullptr;

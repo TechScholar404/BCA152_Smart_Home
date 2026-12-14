@@ -25,7 +25,9 @@
 
 namespace app
 {
-    using InitDevice_f = std::function<void(esp_rmaker_device_t *, void *)>;
+    using InitDevice_f =
+        std::function<void(esp_rmaker_device_t *, void *)>;
+
     using RmakerEventHandler_f =
         std::function<void(void *, esp_event_base_t, int32_t, void *)>;
 
@@ -43,23 +45,31 @@ namespace app
     class AppNode
     {
     private:
-        static void eventHandler(void *arg, esp_event_base_t event_base,
-                                 int32_t event_id, void *event_data)
+        static void eventHandler(
+            void *arg,
+            esp_event_base_t event_base,
+            int32_t event_id,
+            void *event_data)
         {
-            AppNode *obj = reinterpret_cast<AppNode *>(arg);
+            AppNode *obj =
+                reinterpret_cast<AppNode *>(arg);
 
             if (event_base == RMAKER_COMMON_EVENT)
             {
                 switch (event_id)
                 {
                 case RMAKER_MQTT_EVENT_CONNECTED:
-                    ESP_LOGI(obj->m_init_params.device_name.c_str(),
-                             "mqtt connected");
+                    ESP_LOGI(
+                        obj->m_init_params.device_name.c_str(),
+                        "mqtt connected");
+
                     obj->m_connected = true;
                     break;
+
                 case RMAKER_MQTT_EVENT_DISCONNECTED:
                     obj->m_connected = false;
                     break;
+
                 default:
                     break;
                 }
@@ -67,7 +77,11 @@ namespace app
 
             for (auto &h : obj->event_handlers)
             {
-                h.fn(h.arg, event_base, event_id, event_data);
+                h.fn(
+                    h.arg,
+                    event_base,
+                    event_id,
+                    event_data);
             }
         }
 
@@ -76,6 +90,7 @@ namespace app
             RmakerEventHandler_f fn;
             void *arg;
         };
+
         std::vector<RmakerEventHandlerItem_t> event_handlers;
 
     protected:
@@ -86,59 +101,96 @@ namespace app
 
     public:
         AppNode()
-            : m_rmaker_node(nullptr), m_device(nullptr), m_connected(false),
-              m_init_params({"", "", "", "", nullptr, nullptr})
+            : m_rmaker_node(nullptr),
+              m_device(nullptr),
+              m_connected(false),
+              m_init_params({
+                  "", "", "", "",
+                  nullptr, nullptr
+              })
         {
         }
 
-        AppNode(app::AppNodeParams_t p)
-            : m_rmaker_node(nullptr), m_device(nullptr), m_connected(false)
+        // Explicit constructor with direct member initialization.
+        explicit AppNode(const app::AppNodeParams_t &p)
+            : m_rmaker_node(nullptr),
+              m_device(nullptr),
+              m_connected(false),
+              m_init_params(p)
         {
-            m_init_params = p;
         }
 
         virtual ~AppNode() = default;
 
         virtual void init()
         {
-            esp_event_handler_register(RMAKER_COMMON_EVENT, ESP_EVENT_ANY_ID,
-                                       &eventHandler, this);
-            esp_event_handler_register(RMAKER_OTA_EVENT, ESP_EVENT_ANY_ID,
-                                       &eventHandler, this);
+            esp_event_handler_register(
+                RMAKER_COMMON_EVENT,
+                ESP_EVENT_ANY_ID,
+                &eventHandler,
+                this);
 
-            esp_rmaker_time_set_timezone(CONFIG_ESP_RMAKER_DEF_TIMEZONE);
+            esp_event_handler_register(
+                RMAKER_OTA_EVENT,
+                ESP_EVENT_ANY_ID,
+                &eventHandler,
+                this);
+
+            esp_rmaker_time_set_timezone(
+                CONFIG_ESP_RMAKER_DEF_TIMEZONE);
+
             esp_rmaker_config_t rainmaker_cfg = {
                 .enable_time_sync = true,
             };
+
             m_rmaker_node = esp_rmaker_node_init(
-                &rainmaker_cfg, m_init_params.node_name.c_str(),
+                &rainmaker_cfg,
+                m_init_params.node_name.c_str(),
                 m_init_params.node_type.c_str());
 
             m_device = esp_rmaker_device_create(
                 m_init_params.device_name.c_str(),
-                m_init_params.device_type.c_str(), (void *)this);
+                m_init_params.device_type.c_str(),
+                static_cast<void *>(this));
+
             esp_rmaker_device_add_param(
-                m_device, esp_rmaker_name_param_create(
-                              ESP_RMAKER_DEF_NAME_PARAM,
-                              m_init_params.device_name.c_str()));
+                m_device,
+                esp_rmaker_name_param_create(
+                    ESP_RMAKER_DEF_NAME_PARAM,
+                    m_init_params.device_name.c_str()));
 
             if (m_init_params.init_device != nullptr)
             {
-                m_init_params.init_device(m_device,
-                                          m_init_params.init_device_arg);
+                m_init_params.init_device(
+                    m_device,
+                    m_init_params.init_device_arg);
             }
-            esp_rmaker_node_add_device(m_rmaker_node, m_device);
 
+            esp_rmaker_node_add_device(
+                m_rmaker_node,
+                m_device);
+
+            // Enable OTA firmware updates.
             esp_rmaker_ota_config_t ota_config = {};
-            ota_config.server_cert = ESP_RMAKER_OTA_DEFAULT_SERVER_CERT;
-            esp_rmaker_ota_enable(&ota_config, OTA_USING_PARAMS);
 
+            ota_config.server_cert =
+                ESP_RMAKER_OTA_DEFAULT_SERVER_CERT;
+
+            esp_rmaker_ota_enable(
+                &ota_config,
+                OTA_USING_PARAMS);
+
+            // Enable reboot and Wi-Fi reset system services.
             esp_rmaker_system_serv_config_t system_serv_config = {
-                .flags = RMAKER_EVENT_REBOOT | RMAKER_EVENT_WIFI_RESET,
+                .flags = SYSTEM_SERV_FLAG_REBOOT |
+                         SYSTEM_SERV_FLAG_WIFI_RESET,
                 .reboot_seconds = 2,
                 .reset_seconds = 2,
-                .reset_reboot_seconds = 2};
-            esp_rmaker_system_service_enable(&system_serv_config);
+                .reset_reboot_seconds = 2
+            };
+
+            esp_rmaker_system_service_enable(
+                &system_serv_config);
 
             app_insights_enable();
             esp_rmaker_schedule_enable();
@@ -150,7 +202,9 @@ namespace app
             esp_rmaker_start();
         }
 
-        void addRmakerEventHandler(RmakerEventHandler_f fn, void *arg)
+        void addRmakerEventHandler(
+            RmakerEventHandler_f fn,
+            void *arg)
         {
             if (fn != nullptr)
             {
@@ -158,6 +212,9 @@ namespace app
             }
         }
 
-        bool isConnected() const { return m_connected; }
+        bool isConnected() const
+        {
+            return m_connected;
+        }
     };
 } // namespace app
