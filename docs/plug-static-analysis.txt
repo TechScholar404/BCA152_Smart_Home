@@ -1,0 +1,15 @@
+﻿Checking plug > cppcheck (platform: espressif32@6.9.0; framework: espidf; board: esp32dev)
+--------------------------------------------------------------------------------
+src\AppPlug.hpp:166: [low:style] Parameter 'device' can be declared as pointer to const. However it seems that 'definePlug' is a callback function, if 'device' is declared with const you might also need to cast function pointer(s). [constParameterCallback]
+========================== [PASSED] Took 0.45 seconds ==========================
+
+Component     HIGH    MEDIUM    LOW
+-----------  ------  --------  -----
+src            0        0        1
+
+Total          0        0        1
+
+Environment    Tool      Status    Duration
+-------------  --------  --------  ------------
+plug           cppcheck  PASSED    00:00:00.448
+========================= 1 succeeded in 00:00:00.448 =========================
