@@ -1,12 +1,14 @@
 #include "AppDriver.hpp"
 #include "AppSensorNode.hpp"
 #include "AppOled.hpp"
+#include "WifiResetButton.hpp"
 
 namespace
 {
     app::AppDriver app_driver;
     app::AppSensorNode app_sensor_node;
     app::AppOled app_oled;
+    app::WifiResetButton wifi_reset_button;
 }
 
 extern "C" void app_main(void)
@@ -46,5 +48,7 @@ extern "C" void app_main(void)
 
     app_oled.start();
     app_sensor_node.start();
+    wifi_reset_button.init();
     app_driver.start();
 }
+
