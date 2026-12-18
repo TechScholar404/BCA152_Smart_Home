@@ -1,0 +1,16 @@
+﻿Checking sensor > cppcheck (platform: espressif32@6.9.0; framework: espidf; board: esp32-s3-devkitc-1)
+--------------------------------------------------------------------------------
+src\AppSensorNode.hpp:41: [low:style] Parameter 'device' can be declared as pointer to const. However it seems that 'defineSensor' is a callback function, if 'device' is declared with const you might also need to cast function pointer(s). [constParameterCallback]
+src\Ssd1306.hpp:61: [low:style] Variable 'c' can be declared as pointer to const [constVariableReference]
+========================== [PASSED] Took 0.69 seconds ==========================
+
+Component     HIGH    MEDIUM    LOW
+-----------  ------  --------  -----
+src            0        0        2
+
+Total          0        0        2
+
+Environment    Tool      Status    Duration
+-------------  --------  --------  ------------
+sensor         cppcheck  PASSED    00:00:00.692
+========================= 1 succeeded in 00:00:00.692 =========================
