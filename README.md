@@ -745,7 +745,9 @@ The Smart Plug and Smart Sensor operate simultaneously through ESP RainMaker. Lo
 The following demonstration shows the ON/OFF operation of the Smart Plug and its relay module using physical hardware.
 
 
-Uploading Laboratory 5.mp4…
+https://github.com/user-attachments/assets/800418c7-71a7-49c8-9b4a-1f8456f8a5e1
+
+
 
 
 ## Engineering Decisions
