@@ -3,163 +3,230 @@
 
 ## Project Overview
 
-This laboratory implements an IoT-based Smart Home system using
-ESP32, ESP-IDF, PlatformIO, and ESP RainMaker.
+This project implements an IoT-based Smart Home system using
+ESP32, ESP-IDF, FreeRTOS, PlatformIO, and ESP RainMaker.
 
-The system consists of two devices:
+The system consists of two main devices:
 
 - Smart Plug
 - Smart Sensor
 
-The Smart Plug allows users to control a connected electrical load
-through a physical button or the ESP RainMaker mobile application.
+The Smart Plug allows users to control a connected electrical
+load using a physical button or the ESP RainMaker application.
 
-The Smart Sensor monitors environmental conditions and displays
-sensor readings through an OLED display and ESP RainMaker.
+The Smart Sensor monitors environmental conditions, displays
+readings through an SSD1306 OLED display, and reports sensor
+data to ESP RainMaker.
 
-The project is based on Chapter 9 of Developing IoT Projects
-with ESP32, 2nd Edition.
+The project demonstrates embedded system development, cloud
+communication, hardware control, software testing, and
+incremental development using Git and GitHub.
 
-## Objectives
-
-- Implement an ESP32-based Smart Home system.
-- Integrate devices with ESP RainMaker.
-- Implement physical and remote device control.
-- Acquire and display environmental sensor readings.
-- Implement Wi-Fi provisioning and reset functionality.
-- Explore scheduling, scenes, and OTA firmware updates.
-- Apply modular software development.
-- Perform unit testing and static code analysis.
-- Maintain incremental development using Git and GitHub.
-
-## Hardware Requirements
+## Features
 
 ### Smart Plug
 
-- ESP32-WROOM development board
-- Relay module
-- LED
-- Physical push button
-- Jumper wires
-- Breadboard
-- USB cable
-- Low-voltage DC load
+- Relay ON/OFF control
+- LED power state indication
+- Physical button control
+- Remote control through ESP RainMaker
+- Power state synchronization
+- Wi-Fi provisioning and reset logic
+- Device scheduling
+- Smart Home scenes
+- Over-the-air firmware updates
+- Modular and testable control logic
 
 ### Smart Sensor
 
-- ESP32-S3 development board
-- BME280 environmental sensor
-- TSL2561 light sensor
+- Temperature monitoring
+- Humidity monitoring
+- Atmospheric pressure monitoring
+- Ambient light monitoring
 - SSD1306 OLED display
-- Wi-Fi reset button
-- Jumper wires
-- Breadboard
-- USB cable
+- Remote environmental monitoring
+- ESP RainMaker integration
+- Physical Wi-Fi reset button
 
-## Software Requirements
+### Software Development
 
-- Visual Studio Code
-- PlatformIO IDE
-- ESP-IDF
-- ESP RainMaker mobile application
-- Git
-- GitHub
-- Python
-- Unity testing framework
-- Cppcheck
-- Amazon Alexa application (optional)
+- Modular application design
+- Unity unit testing
+- Cppcheck static code analysis
+- Functional hardware verification
+- Git version control
+- Incremental development commits
+
+## Learning Objectives
+
+- Understand IoT-based Smart Home systems.
+- Configure ESP32 devices using PlatformIO and ESP-IDF.
+- Implement hardware control using GPIO.
+- Acquire environmental data using I2C sensors.
+- Integrate embedded devices with ESP RainMaker.
+- Understand FreeRTOS in embedded applications.
+- Implement local and remote device control.
+- Understand Wi-Fi and BLE provisioning.
+- Explore scheduling, scenes, and OTA updates.
+- Apply unit testing and static code analysis.
+- Practice modular software development.
+- Maintain proper project documentation and version control.
 
 ## System Architecture
 
+### Overall Smart Home Architecture
+
+    +---------------------------+
+    | ESP RainMaker Mobile App  |
+    +-------------+-------------+
+                  |
+               Internet
+                  |
+    +-------------v-------------+
+    |    ESP RainMaker Cloud    |
+    +-------------+-------------+
+                  |
+              Wi-Fi/MQTT
+                  |
+         +--------+--------+
+         |                 |
+    +----v------+    +-----v------+
+    | ESP32     |    | ESP32-S3   |
+    | Smart Plug|    | Smart Sensor|
+    +----+------+    +-----+------+
+         |                 |
+    Relay, LED,       BME280, TSL2561,
+    Button            OLED, Reset Button
+
+The Smart Plug receives control commands from the mobile
+application and reports its current power state.
+
+The Smart Sensor acquires environmental data and reports
+readings to the mobile application.
+
+Both devices communicate with ESP RainMaker through Wi-Fi
+and cloud-based MQTT communication.
+
 ### Smart Plug Architecture
 
-    Physical Button ----+
-                        |
-                        v
-    RainMaker App --> ESP32 --> Relay
-                        |
-                        +-----> LED
-                        |
-                        +-----> Power State Reporting
-
-The ESP32 processes commands received from the physical button
-or ESP RainMaker.
-
-The control logic determines the desired power state and updates
-the relay and LED outputs.
-
-The current power state is reported to ESP RainMaker to maintain
-synchronization between the hardware and mobile application.
+    Physical Button
+           |
+           v
+    +------------------+
+    | Smart Plug Logic |<---- RainMaker Command
+    +--------+---------+
+             |
+       +-----+-----+
+       |           |
+       v           v
+     Relay        LED
+             |
+             v
+    Power State Reporting
 
 ### Smart Sensor Architecture
 
     BME280 --------+
                    |
-    TSL2561 -------+--> ESP32-S3 --> OLED Display
-                   |
-    Reset Button --+        |
-                            v
-                     ESP RainMaker
-                            |
-                            v
-                     Mobile Application
+    TSL2561 -------+--> ESP32-S3
+                           |
+                   +-------+-------+
+                   |               |
+                   v               v
+               OLED Display    ESP RainMaker
 
-The ESP32-S3 acquires environmental readings through I2C.
+The BME280 and TSL2561 provide environmental measurements.
+The ESP32-S3 processes these readings for local display
+and remote monitoring.
 
-The acquired data is displayed locally through the SSD1306 OLED
-and reported remotely through ESP RainMaker.
+## FreeRTOS Architecture
 
-### Communication Architecture
+ESP-IDF uses FreeRTOS as its real-time operating system.
 
-    Smart Plug ---- Wi-Fi ----+
-                              |
-                              v
-                       ESP RainMaker Cloud
-                              ^
-                              |
-    Smart Sensor -- Wi-Fi ----+
-                              |
-                              v
-                     RainMaker Mobile App
+FreeRTOS supports concurrent execution of application
+operations and system services, including:
 
-ESP RainMaker uses MQTT-based communication for device control
-and sensor data reporting.
+- Hardware input processing
+- Sensor acquisition
+- Display management
+- Wi-Fi communication
+- MQTT communication
+- RainMaker services
+- Device provisioning
 
-Bluetooth Low Energy is used during supported provisioning
-procedures.
+The Smart Plug and Smart Sensor run on separate ESP32
+devices, each with its own FreeRTOS scheduler.
 
-## Hardware Configuration
+FreeRTOS allows network services and application operations
+to execute without requiring a single blocking main loop.
 
-### Smart Plug Wiring
+The exact task names, priorities, stack sizes, and scheduling
+parameters are defined in the application source code and
+ESP-IDF configuration.
 
-| Component | ESP32 Pin |
+## Hardware / Simulated Components
+
+### Smart Plug
+
+| Component | Purpose |
 |---|---|
-| Relay IN1 | GPIO19 |
-| Physical button | GPIO0 |
-| Status LED | GPIO2 |
-| Ground | GND |
+| ESP32-WROOM | Main microcontroller |
+| Relay module | Controls a low-voltage electrical load |
+| LED | Indicates the current power state |
+| Push button | Provides physical device control |
+| Breadboard | Hardware prototyping |
+| Jumper wires | Electrical connections |
+| USB cable | Programming and power supply |
+
+### Smart Sensor
+
+| Component | Purpose |
+|---|---|
+| ESP32-S3 | Main microcontroller |
+| BME280 | Temperature, humidity, and pressure |
+| TSL2561 | Ambient light measurement |
+| SSD1306 OLED | Local display of sensor readings |
+| Push button | Wi-Fi reset |
+| Breadboard | Hardware prototyping |
+| Jumper wires | Electrical connections |
+| USB cable | Programming and power supply |
+
+The project primarily uses physical hardware for
+functional verification.
+
+## Pin Configuration
+
+### Smart Plug - ESP32-WROOM
+
+| Component | Signal | GPIO |
+|---|---|---|
+| Relay | IN1 | GPIO19 |
+| Physical button | Input | GPIO0 |
+| Status LED | Output | GPIO2 |
+| Ground | GND | GND |
 
 The relay uses active-low control logic.
 
 The LED uses active-high control logic.
 
-Use the supply voltage required by the actual relay module.
-Ensure that its control input is compatible with ESP32
-3.3V GPIO signals.
+The physical button uses active-low input behavior.
 
-Use only a low-voltage DC load for laboratory demonstrations.
-Do not connect exposed mains voltage.
+Use the supply voltage required by the relay module and
+ensure compatibility with ESP32 3.3V GPIO signals.
 
-### Smart Sensor Wiring
+Only low-voltage DC loads should be used during laboratory
+demonstrations.
 
-| Component | Signal | ESP32-S3 Pin |
+### Smart Sensor - ESP32-S3
+
+| Component | Signal | GPIO |
 |---|---|---|
 | BME280 | SDA | GPIO8 |
 | BME280 | SCL | GPIO9 |
 | TSL2561 | SDA | GPIO8 |
 | TSL2561 | SCL | GPIO9 |
-| SSD1306 | SDA | GPIO10 |
-| SSD1306 | SCL | GPIO11 |
+| SSD1306 OLED | SDA | GPIO10 |
+| SSD1306 OLED | SCL | GPIO11 |
 | Sensors and OLED | VCC | 3.3V |
 | Sensors and OLED | GND | GND |
 
@@ -167,13 +234,167 @@ Default OLED I2C address: 0x3C.
 
 The BME280 SDO pin is connected to GND.
 
-The TSL2561 ADDR pin is left floating in the original setup.
+The TSL2561 ADDR pin is left floating in the original
+hardware configuration.
 
-Refer to sensor/src/SensorConfig.h for the actual reset button
-pin and current hardware configuration.
+The Smart Sensor reset button pin is defined in
+sensor/src/SensorConfig.h.
 
-Verify the exact ESP32-S3 board variant before using pins
-reserved for flash or PSRAM.
+The authoritative hardware configurations are:
+
+- plug/src/PlugConfig.h
+- sensor/src/SensorConfig.h
+
+Verify the actual ESP32-S3 board variant before assigning
+pins reserved for flash or PSRAM.
+
+## Task Design
+
+The system separates hardware operations, application
+logic, and network communication.
+
+The following table describes functional responsibilities.
+It does not imply that every operation has a dedicated
+FreeRTOS task.
+
+### Smart Plug
+
+| Operation | Responsibility |
+|---|---|
+| Button handling | Detects physical button actions |
+| Power control | Determines the desired power state |
+| Relay control | Updates the relay output |
+| LED control | Updates the status indicator |
+| RainMaker callback | Processes remote control commands |
+| State reporting | Reports the current power state |
+| Wi-Fi reset | Handles supported reset operations |
+
+### Smart Sensor
+
+| Operation | Responsibility |
+|---|---|
+| Sensor acquisition | Reads BME280 and TSL2561 measurements |
+| Data processing | Prepares environmental readings |
+| Display management | Updates the SSD1306 OLED |
+| Cloud reporting | Reports sensor readings to RainMaker |
+| Reset button handling | Detects Wi-Fi reset requests |
+
+ESP-IDF and RainMaker provide additional background
+tasks for network communication and system services.
+
+## Inter-Task Communication
+
+The Smart Home system uses application state, function
+calls, callbacks, and ESP-IDF communication services.
+
+### Smart Plug
+
+Physical Button / RainMaker Callback
+                |
+                v
+        Shared Control Logic
+                |
+                v
+         Device Power State
+                |
+        +-------+-------+
+        |               |
+        v               v
+    GPIO Outputs    RainMaker Reporting
+
+The control logic determines the desired state and
+corresponding output levels.
+
+The application updates the relay, LED, and RainMaker
+power parameter.
+
+### Smart Sensor
+
+Sensor Acquisition
+        |
+        v
+Environmental Measurements
+        |
+    +---+---+
+    |       |
+    v       v
+   OLED   RainMaker
+
+Sensor measurements are used for local display and
+remote reporting.
+
+### Device Communication
+
+The Smart Plug and Smart Sensor communicate with
+ESP RainMaker through Wi-Fi and MQTT.
+
+BLE is used during supported device provisioning.
+
+Specific application-level queues, mutexes, semaphores,
+or event groups are not claimed unless confirmed in
+the source code.
+
+## State Machine
+
+### Smart Plug Power State
+
+    +---------+
+    |   OFF   |
+    +----+----+
+         |
+    ON command
+    or button toggle
+         |
+         v
+    +---------+
+    |   ON    |
+    +----+----+
+         |
+    OFF command
+    or button toggle
+         |
+         v
+    +---------+
+    |   OFF   |
+    +---------+
+
+| State | Relay Output | LED Output |
+|---|---|---|
+| OFF | HIGH | LOW |
+| ON | LOW | HIGH |
+
+The relay is active-low, while the LED is active-high.
+
+The Smart Plug changes its power state through physical
+button actions or RainMaker commands.
+
+The application reports the resulting state to RainMaker.
+
+### Wi-Fi Provisioning Lifecycle
+
+    Startup
+       |
+       v
+    Check Network Configuration
+       |
+       +-- Not Configured --> Provisioning
+       |                           |
+       +---------------------------+
+       |
+       v
+    Wi-Fi Connection
+       |
+       v
+    RainMaker Connection
+       |
+       v
+    Normal Operation
+
+A supported Wi-Fi reset operation clears network
+configuration and allows the device to be provisioned again.
+
+These diagrams represent conceptual device behavior,
+not necessarily an explicit state-machine class.
 
 ## Repository Structure
 
@@ -186,57 +407,67 @@ reserved for flash or PSRAM.
     |
     +-- plug/
     |   +-- src/
+    |   |   +-- AppPlug.hpp
+    |   |   +-- PlugConfig.h
+    |   |   +-- PlugLogic.hpp
+    |   |   +-- plug.cpp
+    |   |
     |   +-- test/
+    |   |   +-- test_plug_logic/
+    |   |       +-- test_main.cpp
+    |   |
     |   +-- platformio.ini
     |   +-- CMakeLists.txt
     |   +-- partitions.csv
     |
     +-- sensor/
     |   +-- src/
+    |   |   +-- SensorConfig.h
+    |   |   +-- Ssd1306.hpp
+    |   |   +-- AppOled.hpp
+    |   |
     |   +-- test/
     |   +-- platformio.ini
     |
     +-- docs/
     +-- scripts/
+    |   +-- generate-plug-certificates.ps1
+    |
     +-- templates/
     +-- wizard.py
     +-- wizard.cmd
     +-- setup.sh
     +-- README.md
 
-## Software Modules
+### Main Software Modules
 
-### Smart Plug
-
-| Module | Purpose |
+| Module | Description |
 |---|---|
-| AppPlug.hpp | Smart Plug application and device control |
-| PlugConfig.h | Hardware pin configuration |
-| PlugLogic.hpp | Reusable and testable control logic |
-| plug.cpp | Smart Plug application entry point |
-| platformio.ini | Build and testing configuration |
-
-### Smart Sensor
-
-| Module | Purpose |
-|---|---|
-| SensorConfig.h | Sensor hardware configuration |
-| Ssd1306.hpp | SSD1306 OLED driver |
+| AppPlug.hpp | Smart Plug application |
+| PlugConfig.h | Smart Plug pin configuration |
+| PlugLogic.hpp | Reusable Smart Plug control logic |
+| SensorConfig.h | Smart Sensor pin configuration |
+| Ssd1306.hpp | OLED display driver |
 | AppOled.hpp | OLED display management |
-| platformio.ini | Smart Sensor build configuration |
-
-### Shared Components
-
-| Component | Purpose |
-|---|---|
-| AppNode | RainMaker node management |
+| AppNode | Shared RainMaker node management |
 | AppDriver | Shared hardware support |
-| ESP RainMaker | Cloud connectivity and device management |
-| esp-idf-lib | Environmental sensor drivers |
+| esp-rainmaker | RainMaker framework |
+| esp-idf-lib | Sensor driver components |
 
-## Project Setup
+## Getting Started
 
-Clone the repository:
+### Prerequisites
+
+Install the following:
+
+- Visual Studio Code
+- PlatformIO IDE
+- Git
+- Python
+- ESP RainMaker mobile application
+- Required USB serial drivers
+
+### Clone the Repository
 
     git clone -b platformio --recurse-submodules https://github.com/TechScholar404/BCA152_Smart_Home.git
 
@@ -244,11 +475,9 @@ Initialize missing submodules when necessary:
 
     git submodule update --init --recursive
 
-Open the repository using Visual Studio Code.
-
 ### Setup Wizard
 
-For a new installation, run:
+For a new installation:
 
     python wizard.py
 
@@ -256,151 +485,168 @@ Windows alternative:
 
     py -3 wizard.py
 
-The wizard supports:
+The wizard supports dependency preparation, hardware
+configuration, serial port detection, and project setup.
 
-1. Checking Python, Git, and PlatformIO.
-2. Preparing required dependencies.
-3. Configuring Smart Plug hardware.
-4. Configuring Smart Sensor hardware.
-5. Generating project configuration files.
-6. Detecting serial ports.
-7. Performing the initial build.
-8. Displaying a configuration summary.
-
-Do not rerun the wizard unnecessarily on an already configured
-project because it may regenerate configuration files.
+Avoid unnecessarily rerunning the wizard on an already
+configured project because it may regenerate settings.
 
 Linux/macOS manual setup:
 
     ./setup.sh <book-repository-path>
 
-## Smart Plug Commands
+### Check Connected Devices
 
-Run commands from the plug directory.
+    pio device list
 
-### Open Project
+### RainMaker Provisioning
 
-    cd C:\BCA152_Smart_Home\plug
-
-### Build Firmware
-
-    pio run -e plug
-
-### Generate RainMaker Certificates
-
-If the build reports missing certificate assembly files, run:
-
-    powershell -ExecutionPolicy Bypass -File ..\scripts\generate-plug-certificates.ps1
-
-Then build again:
-
-    pio run -e plug
-
-### Upload Firmware
-
-    pio run -e plug -t upload
-
-### Serial Monitor
-
-    pio device monitor -b 115200
-
-### Hardware Unit Testing
-
-    pio test -e plug
-
-### Native Unit Testing
-
-    pio test -e native
-
-Native testing requires GCC and G++ installed and available
-through the Windows PATH.
-
-### Static Code Analysis
-
-    pio check -e plug --skip-packages
-
-After hardware unit testing, upload the application firmware
-again before performing the Smart Plug demonstration.
-
-## Smart Sensor Commands
-
-Run commands from the sensor directory.
-
-### Open Project
-
-    cd C:\BCA152_Smart_Home\sensor
-
-### Check Environment Configuration
-
-    Get-Content platformio.ini
-
-### Build Firmware
-
-    pio run
-
-### Upload Firmware
-
-    pio run -t upload
-
-### Serial Monitor
-
-    pio device monitor -b 115200
-
-### Unit Testing
-
-    pio test
-
-### Static Code Analysis
-
-    pio check --skip-packages
-
-Select the appropriate environment using the -e option when
-multiple environments are configured.
-
-## ESP RainMaker Provisioning
-
-1. Upload the application firmware.
-2. Open the PlatformIO serial monitor.
-3. Open the ESP RainMaker mobile application.
+1. Upload the firmware.
+2. Open the serial monitor.
+3. Open the ESP RainMaker application.
 4. Sign in to the RainMaker account.
 5. Add a new device.
 6. Scan the provisioning QR code when available.
-7. Connect the device to a supported Wi-Fi network.
+7. Enter the Wi-Fi credentials.
 8. Wait for node association.
-9. Verify that the device appears in the application.
-10. Test remote control or sensor data reporting.
+9. Verify the device in the application.
+10. Test device control or sensor reporting.
 
-## Smart Plug Features
+## Building the Project
 
-- Physical button control
-- Relay ON/OFF control
-- LED power state indication
-- Remote control through ESP RainMaker
-- Power state synchronization
-- Wi-Fi provisioning
-- Wi-Fi reset logic
-- Scheduling
-- Smart Home scenes
-- OTA firmware updates
+The Smart Plug and Smart Sensor are separate PlatformIO
+projects.
 
-## Smart Sensor Features
+Do not build the Smart Plug from the repository root.
 
-- Temperature monitoring
-- Humidity monitoring
-- Atmospheric pressure monitoring
-- Ambient light monitoring
-- Local OLED display
-- Remote sensor data reporting
-- Wi-Fi provisioning
-- Physical Wi-Fi reset button
+### Smart Plug
+
+Open the project:
+
+    cd C:\BCA152_Smart_Home\plug
+
+Build:
+
+    pio run -e plug
+
+Upload:
+
+    pio run -e plug -t upload
+
+Serial monitor:
+
+    pio device monitor -b 115200
+
+### Certificate Generation
+
+If RainMaker certificate assembly files are missing,
+initialize the build configuration and run:
+
+    powershell -ExecutionPolicy Bypass -File ..\scripts\generate-plug-certificates.ps1
+
+Build again:
+
+    pio run -e plug
+
+The certificate generation script prepares the required
+RainMaker certificate assembly files.
+
+Cleaning the build directory may remove these generated
+files.
+
+### Smart Sensor
+
+Open the project:
+
+    cd C:\BCA152_Smart_Home\sensor
+
+Check the configured environments:
+
+    Get-Content platformio.ini
+
+Build:
+
+    pio run
+
+Upload:
+
+    pio run -t upload
+
+Serial monitor:
+
+    pio device monitor -b 115200
+
+Use the appropriate -e environment option if multiple
+environments are configured.
+
+### Troubleshooting
+
+Missing src folder:
+
+- Open the correct plug or sensor directory.
+
+Missing certificate assembly files:
+
+- Run the certificate generation script.
+
+Serial port unavailable:
+
+- Check the USB cable and device connection.
+- Close other serial monitors.
+- Run pio device list.
+
+RainMaker connection failure:
+
+- Check Wi-Fi credentials.
+- Check internet connectivity.
+- Verify provisioning and node association.
+- Check MQTT connection messages.
+
+## Running the Wokwi Simulation
+
+This laboratory primarily uses physical ESP32 hardware
+and ESP RainMaker for functional verification.
+
+A working Wokwi simulation has not been confirmed in
+the available project records.
+
+Wokwi may be used in future development to simulate
+supported GPIO operations and sensor components.
+
+Complete RainMaker provisioning, cloud connectivity,
+physical relay behavior, and OTA functionality require
+additional verification using the actual system.
 
 ## Unit Testing
 
-The Unity testing framework is used to verify application logic.
+The Unity testing framework is used to verify application
+logic independently of normal device operation.
 
-### Smart Plug Unit Tests
+### Smart Plug Unit Testing
 
-| Test Category | Number of Tests |
+Open the Smart Plug directory:
+
+    cd C:\BCA152_Smart_Home\plug
+
+Run hardware unit testing:
+
+    pio test -e plug
+
+Run native unit testing:
+
+    pio test -e native
+
+Native testing requires GCC and G++ installed and
+available through the host system PATH.
+
+ESP-IDF hardware testing requires an app_main entry point.
+
+Conditional compilation supports both native and
+ESP-IDF test entry points.
+
+### Smart Plug Test Cases
+
+| Test Category | Test Cases |
 |---|---:|
 | Relay polarity | 2 |
 | LED polarity | 2 |
@@ -409,263 +655,315 @@ The Unity testing framework is used to verify application logic.
 | Wi-Fi reset threshold | 3 |
 | Total | 13 |
 
-The Smart Plug control logic is separated into PlugLogic.hpp
-to support independent testing.
+The tested control logic is implemented in PlugLogic.hpp.
 
-The Git history records implementation and verification of
-Smart Plug logic unit tests.
+The test suite verifies:
 
-### Smart Sensor Unit Tests
+- Active-low relay behavior
+- Active-high LED behavior
+- Power state transitions
+- Button release detection
+- Wi-Fi reset timing boundaries
 
-Smart Sensor unit testing is implemented and documented in
-the repository.
+Relevant commits:
 
-See the recorded results:
+- 2cd93a7 - Add and verify Smart Plug logic unit tests
+- 12de449 - Integrate tested Smart Plug control logic
+  into application
+
+### Smart Sensor Unit Testing
+
+Open the Smart Sensor directory:
+
+    cd C:\BCA152_Smart_Home\sensor
+
+Check the available testing environments:
+
+    Get-Content platformio.ini
+
+Run the appropriate configured testing environment:
+
+    pio test
+
+Relevant commits:
+
+- 2f5ac4e - Add Smart Sensor logic unit tests
+- 58693bd - Verify and document Smart Sensor unit testing
+
+### Test Documentation
 
 - [Smart Sensor Unit Tests](docs/sensor-unit-tests.txt)
 - [Unit Test Records](docs/unit-tests.txt)
 
+After hardware unit testing, upload the normal
+application firmware again before the demonstration.
+
+Exact pass and failure totals should be obtained from
+the recorded test output.
+
 ## Static Code Analysis
 
-Cppcheck is used to identify potential software defects,
-unused functions, style issues, and other code quality findings.
+Static code analysis is performed using PlatformIO
+and Cppcheck.
 
-Static code analysis has been performed and documented for
-both Smart Plug and Smart Sensor.
+It helps identify potential software defects, unused
+functions, style issues, and maintainability concerns.
 
-Analysis findings and results:
+### Smart Plug
 
-- [Smart Plug Analysis](docs/plug-static-analysis.txt)
-- [Smart Sensor Analysis](docs/sensor-static-analysis.txt)
+    cd C:\BCA152_Smart_Home\plug
+    pio check -e plug --skip-packages
+
+### Smart Sensor
+
+    cd C:\BCA152_Smart_Home\sensor
+    pio check --skip-packages
+
+Select the correct environment when necessary.
+
+### Analysis Documentation
+
+- [Smart Plug Static Analysis](docs/plug-static-analysis.txt)
+- [Smart Sensor Static Analysis](docs/sensor-static-analysis.txt)
 - [Static Analysis Findings](docs/static-analysis-findings.md)
+- [Previous Plug Analysis](docs/static-analysis-plug.txt)
+- [Previous Sensor Analysis](docs/static-analysis-sensor.txt)
 
-Third-party component findings should be distinguished from
-findings in the application source code.
+Relevant commits:
+
+- 4aea7fc - Resolve and document static code analysis findings
+- ef212c7 - Verify and document final static code analysis
+- 8863f55 - Document Smart Sensor static code analysis results
+
+Application source findings should be distinguished from
+third-party component findings.
+
+The recorded analysis reports provide the detailed
+severity counts and findings.
 
 ## Functional Verification
 
 ### Smart Plug
 
-| Function | Status |
+| Functional Check | Status |
 |---|---|
 | ESP32 startup | Verified |
 | Wi-Fi connection | Verified |
 | RainMaker connection | Verified |
 | Physical button control | Verified |
-| Relay switching | Verified |
-| LED indication | Verified |
+| Relay ON/OFF operation | Verified |
+| LED power indication | Verified |
 | Remote control | Verified |
 | Power state reporting | Verified |
 
-These results reflect the final Smart Plug functional checklist.
+These results reflect the reported final Smart Plug
+functional verification checklist.
 
 ### Smart Sensor
 
-| Function | Status |
+| Functional Check | Status |
 |---|---|
-| Environmental sensor acquisition | Documented |
-| OLED display | Documented |
-| RainMaker sensor reporting | Documented |
-| Logic unit testing | Documented |
+| BME280 sensor readings | Previously documented |
+| TSL2561 light readings | Previously documented |
+| OLED display | Previously documented |
+| RainMaker integration | Implemented |
+| Sensor unit testing | Documented |
 | Static code analysis | Documented |
-| Wi-Fi reset button | Documented |
+| Wi-Fi reset button | Verification committed |
 
-Final combined system verification should be performed before
-the laboratory demonstration.
+Final combined Smart Home operation should be verified
+before the laboratory demonstration.
 
-## Scheduling
+### Scheduling
 
-ESP RainMaker scheduling allows supported devices to perform
-configured actions at specified times.
+ESP RainMaker scheduling allows supported devices to
+perform actions at configured times.
 
-See:
+- [Schedule Verification](docs/schedule-verification.md)
+- [Schedule Test Log](docs/schedule-test-log.txt)
 
-[Schedule Verification](docs/schedule-verification.md)
+### Smart Home Scenes
 
-## Smart Home Scenes
-
-Scenes allow supported Smart Home device actions to be grouped
+Scenes allow supported device actions to be grouped
 and activated together.
 
-See:
+- [Scene Verification](docs/scene-verification.md)
 
-[Scene Verification](docs/scene-verification.md)
+### OTA Firmware Update
 
-## OTA Firmware Update
+The Smart Plug firmware version 1.0.1 was prepared
+for over-the-air firmware updates.
 
-Over-the-air updates allow supported firmware updates to be
-delivered without manually reconnecting a USB cable.
+OTA verification is documented in the repository.
 
-The Smart Plug firmware version 1.0.1 was prepared for OTA
-and its verification was documented in the repository.
+- [OTA Verification](docs/ota-verification.md)
 
-See:
+### Amazon Alexa
 
-[OTA Verification](docs/ota-verification.md)
+Amazon Alexa provides optional integration with
+supported RainMaker devices.
 
-## Amazon Alexa Integration
+Actual integration results and limitations are recorded in:
 
-Amazon Alexa is an optional Smart Home integration that
-allows supported RainMaker devices to be controlled using
-compatible Alexa features.
+- [Alexa Verification](docs/alexa-verification.md)
 
-Refer to the existing verification document for the actual
-integration results and limitations.
+### Additional Verification Documents
 
-[Alexa Verification](docs/alexa-verification.md)
+- [Physical Button Testing](docs/physical-button-test.md)
+- [Smart Plug Provisioning](docs/smart-plug-provisioning.md)
+- [Smart Sensor Verification](docs/smart-sensor-verification.md)
 
-## Troubleshooting
+## Engineering Decisions
 
-### Missing src Folder
+### Modular Software Design
 
-Run PlatformIO inside the correct project directory.
+The Smart Plug control logic is separated from the
+hardware application using PlugLogic.hpp.
 
-Smart Plug:
+This improves maintainability and allows independent
+unit testing.
 
-    cd C:\BCA152_Smart_Home\plug
+### Active-Low Relay Control
 
-Smart Sensor:
+The relay output logic accounts for the active-low
+behavior of the configured relay module.
 
-    cd C:\BCA152_Smart_Home\sensor
+The LED uses active-high behavior.
 
-The repository root is not the Smart Plug firmware directory.
+Separating polarity handling from the application
+reduces incorrect output states.
 
-### Missing Certificate Assembly Files
+### Physical and Remote Control
 
-If https_server.crt.S or other certificate assembly files
-are missing, run the certificate generation script after
-the build configuration has been initialized.
+The Smart Plug supports both physical button control
+and remote RainMaker commands.
 
-    powershell -ExecutionPolicy Bypass -File ..\scripts\generate-plug-certificates.ps1
+The application updates the hardware outputs and
+reports the current state to RainMaker.
 
-Avoid unnecessary cleaning because generated certificate
-files may be removed.
+### Separate PlatformIO Projects
 
-### GCC or G++ Not Recognized
+The Smart Plug and Smart Sensor use separate project
+directories and build configurations.
 
-Native unit testing requires a host C/C++ compiler.
+This supports different hardware requirements and
+independent firmware development.
 
-Install and configure GCC and G++, or use the supported
-ESP32 hardware testing environment.
+### Sensor Communication
 
-### Undefined Reference to app_main
+I2C is used to communicate with environmental sensors
+and the OLED display.
 
-ESP-IDF hardware unit tests require an app_main entry point.
+The original Smart Sensor configuration uses separate
+pin assignments for sensors and the OLED.
 
-Native C++ unit tests normally use main.
+### Certificate Generation
 
-Conditional compilation can support both environments.
+A PowerShell script is maintained to regenerate
+required RainMaker certificate assembly files.
 
-### Serial Port Not Detected
+This provides a repeatable solution for the missing
+certificate build error.
 
-Check the USB cable and device connection.
+### Testing Strategy
 
-    pio device list
+Unit testing verifies reusable application logic.
 
-Close other serial monitors before uploading firmware.
+Static code analysis evaluates potential software
+quality issues.
 
-### RainMaker Connection Failure
+Functional verification evaluates actual hardware
+and cloud-connected behavior.
 
-Check:
+### Incremental Development
 
-- Wi-Fi credentials
-- Internet connection
-- Device provisioning
-- Node association
-- MQTT connection
-- RainMaker account
+Git and GitHub are used to maintain development
+history through meaningful commits.
 
-## System Limitations
+The development process follows:
 
-- Remote control requires an available network connection.
-- Cloud reporting depends on RainMaker connectivity.
-- Sensor accuracy depends on calibration and placement.
-- Relay compatibility depends on the hardware module used.
-- Alexa features depend on supported device integration.
-- OTA updates require compatible firmware and connectivity.
-- The system is intended for educational demonstrations.
+1. Project initialization
+2. Environment configuration
+3. Dependency integration
+4. Hardware implementation
+5. RainMaker integration
+6. Software modularization
+7. Unit testing
+8. Static code analysis
+9. Functional verification
+10. Documentation
 
-## Development Workflow
-
-The project follows incremental development using Git.
-
-1. Initialize the repository.
-2. Configure the development environments.
-3. Integrate required dependencies.
-4. Implement Smart Plug hardware control.
-5. Integrate ESP RainMaker.
-6. Implement Smart Sensor acquisition.
-7. Implement OLED display functionality.
-8. Separate reusable application logic.
-9. Perform unit testing.
-10. Perform static code analysis.
-11. Verify functional requirements.
-12. Document results.
-13. Commit and push verified changes.
-
-## Git Commands
-
-Check repository status:
+Git commands:
 
     git status
-
-Check commit history:
-
     git log --oneline
-
-Check current branch:
-
     git branch -vv
-
-Count commits:
-
     git rev-list --count HEAD
 
 Push committed changes:
 
     git push origin platformio
 
-## Project Documentation
+## Limitations
 
-- [Physical Button Testing](docs/physical-button-test.md)
-- [Smart Plug Provisioning](docs/smart-plug-provisioning.md)
-- [Smart Sensor Verification](docs/smart-sensor-verification.md)
-- [Schedule Verification](docs/schedule-verification.md)
-- [Scene Verification](docs/scene-verification.md)
-- [OTA Verification](docs/ota-verification.md)
-- [Alexa Verification](docs/alexa-verification.md)
-- [Static Analysis Findings](docs/static-analysis-findings.md)
-- [Final Smart Plug Verification](docs/plug-final-verification.md)
+- Remote control requires network connectivity.
+- Cloud reporting depends on RainMaker availability.
+- Sensor accuracy depends on calibration and placement.
+- Relay compatibility depends on the hardware module.
+- Alexa integration depends on supported device features.
+- OTA updates require compatible firmware and connectivity.
+- Native testing requires a host C/C++ compiler.
+- Certificate files may require regeneration after cleaning.
+- Complete Wokwi simulation has not been confirmed.
+- The project is intended for educational demonstrations.
 
-## Project Status
+## Future Improvements
 
-Smart Plug and Smart Sensor implementation, unit testing,
-static code analysis, scheduling, scenes, OTA verification,
-and Wi-Fi reset functionality are represented in the
-repository's development history.
+- Improve Wi-Fi reconnection handling.
+- Add additional environmental sensors.
+- Improve sensor calibration.
+- Implement historical sensor data visualization.
+- Add configurable environmental alerts.
+- Improve offline device behavior.
+- Expand automated unit testing.
+- Introduce continuous integration for automated builds.
+- Automate RainMaker certificate generation.
+- Improve OLED display navigation.
+- Expand Smart Home automation.
+- Develop a supported Wokwi simulation.
+- Improve hardware enclosure and electrical protection.
 
-Final integrated system verification and documentation
-review remain part of the project completion process.
+## References and Acknowledgments
 
-## Conclusion
+### References
 
-Laboratory 5 demonstrates the implementation of an IoT-based
-Smart Home system using ESP32 and ESP RainMaker.
+- Developing IoT Projects with ESP32, 2nd Edition,
+  Chapter 9.
+- ESP RainMaker Documentation:
+  https://rainmaker.espressif.com/
+- ESP-IDF Programming Guide:
+  https://docs.espressif.com/projects/esp-idf/
+- PlatformIO Documentation:
+  https://docs.platformio.org/
+- FreeRTOS Documentation:
+  https://www.freertos.org/
+- Unity Testing Framework:
+  https://github.com/ThrowTheSwitch/Unity
+- Cppcheck:
+  https://cppcheck.sourceforge.io/
 
-The project combines embedded hardware control, environmental
-monitoring, cloud communication, local user interaction,
-remote device management, software testing, and incremental
-development using Git.
+### Acknowledgments
 
-## References
+Laboratory instructions and guidance provided by:
 
-- Developing IoT Projects with ESP32, 2nd Edition, Chapter 9
-- ESP RainMaker: https://rainmaker.espressif.com/
-- ESP-IDF: https://docs.espressif.com/
-- PlatformIO: https://docs.platformio.org/
+Asst. Prof. Paul Rodolf P. Castor, M.Sc.
 
-## Author
+### Author
 
 Kate Alexia Pansoy
 
 BCA152 - Laboratory 5
+
+ESP RainMaker Smart Home
+
+Academic Year 2026-2027
