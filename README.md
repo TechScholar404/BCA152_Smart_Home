@@ -1,4 +1,4 @@
-
+﻿
 # BCA152 Laboratory 5 - ESP RainMaker Smart Home
 
 ## Project Overview
@@ -743,75 +743,74 @@ severity counts and findings.
 
 ## Functional Verification
 
+The Smart Plug and Smart Sensor were evaluated using
+physical hardware and ESP RainMaker.
+
 ### Smart Plug
 
-| Functional Check | Status |
+| Functional Check | Result |
 |---|---|
-| ESP32 startup | Verified |
-| Wi-Fi connection | Verified |
-| RainMaker connection | Verified |
-| Physical button control | Verified |
-| Relay ON/OFF operation | Verified |
-| LED power indication | Verified |
-| Remote control | Verified |
-| Power state reporting | Verified |
-
-These results reflect the reported final Smart Plug
-functional verification checklist.
+| ESP32 startup | PASS |
+| Physical button control | PASS |
+| Relay ON/OFF operation | PASS |
+| LED power indication | PASS |
+| RainMaker remote control | PASS |
+| Power state synchronization | PASS |
 
 ### Smart Sensor
 
-| Functional Check | Status |
+| Functional Check | Result |
 |---|---|
-| BME280 sensor readings | Previously documented |
-| TSL2561 light readings | Previously documented |
-| OLED display | Previously documented |
-| RainMaker integration | Implemented |
-| Sensor unit testing | Documented |
-| Static code analysis | Documented |
-| Wi-Fi reset button | Verification committed |
+| ESP32-S3 startup | PASS |
+| Temperature readings | PASS |
+| Humidity readings | PASS |
+| Atmospheric pressure readings | PASS |
+| Ambient light readings | PASS |
+| OLED display | PASS |
+| RainMaker sensor reporting | PASS |
+| Wi-Fi reset and reprovisioning | PASS |
 
-Final combined Smart Home operation should be verified
-before the laboratory demonstration.
+### Integrated Smart Home
 
-### Scheduling
+| Functional Check | Result |
+|---|---|
+| Both devices appear in RainMaker | PASS |
+| Simultaneous device operation | PASS |
+| Schedule execution | PASS |
+| Scene execution | PASS |
+| OTA firmware update | PASS |
+| Amazon Alexa integration | PASS |
 
-ESP RainMaker scheduling allows supported devices to
-perform actions at configured times.
+### Final Verification Summary
 
-- [Schedule Verification](docs/schedule-verification.md)
-- [Schedule Test Log](docs/schedule-test-log.txt)
+| Category | Passed | Failed |
+|---|---:|---:|
+| Smart Plug | 6 | 0 |
+| Smart Sensor | 8 | 0 |
+| Integrated Smart Home | 6 | 0 |
+| Total | 20 | 0 |
 
-### Smart Home Scenes
+**Functional Verification Pass Rate: 100%**
 
-Scenes allow supported device actions to be grouped
-and activated together.
+All 20 functional checks were reported as successful.
 
-- [Scene Verification](docs/scene-verification.md)
+The Smart Plug and Smart Sensor operate simultaneously
+through ESP RainMaker. Local control, remote control,
+environmental monitoring, scheduling, scenes, OTA
+firmware updates, and Alexa integration were verified.
 
-### OTA Firmware Update
-
-The Smart Plug firmware version 1.0.1 was prepared
-for over-the-air firmware updates.
-
-OTA verification is documented in the repository.
-
-- [OTA Verification](docs/ota-verification.md)
-
-### Amazon Alexa
-
-Amazon Alexa provides optional integration with
-supported RainMaker devices.
-
-Actual integration results and limitations are recorded in:
-
-- [Alexa Verification](docs/alexa-verification.md)
-
-### Additional Verification Documents
+### Verification Documentation
 
 - [Physical Button Testing](docs/physical-button-test.md)
 - [Smart Plug Provisioning](docs/smart-plug-provisioning.md)
 - [Smart Sensor Verification](docs/smart-sensor-verification.md)
+- [Final Smart Sensor Verification](docs/sensor-final-verification.md)
+- [Schedule Verification](docs/schedule-verification.md)
+- [Scene Verification](docs/scene-verification.md)
+- [OTA Verification](docs/ota-verification.md)
+- [Alexa Verification](docs/alexa-verification.md)
+- [Integrated System Verification](docs/integrated-system-verification.md)
+
 
 ## Engineering Decisions
 
@@ -967,3 +966,4 @@ BCA152 - Laboratory 5
 ESP RainMaker Smart Home
 
 Academic Year 2026-2027
+
