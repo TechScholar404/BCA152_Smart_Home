@@ -635,6 +635,7 @@ Push committed changes:
 - [OTA Verification](docs/ota-verification.md)
 - [Alexa Verification](docs/alexa-verification.md)
 - [Static Analysis Findings](docs/static-analysis-findings.md)
+- [Final Smart Plug Verification](docs/plug-final-verification.md)
 
 ## Project Status
 
